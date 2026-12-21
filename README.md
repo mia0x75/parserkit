@@ -1,0 +1,49 @@
+# parserkit
+
+`parserkit` provides syntax-only building blocks shared by SQL dialect parsers. It does not parse SQL, infer types, or resolve names.
+
+The library includes shared AST contracts and base types, byte spans, token and identifier data, diagnostics, and SQL restoration helpers.
+
+## Install
+
+```sh
+go get github.com/mia0x75/parserkit
+```
+
+Requires Go 1.27.3 or later.
+
+## Example
+
+```go
+package main
+
+import (
+	"fmt"
+
+	"github.com/mia0x75/parserkit/ast"
+	"github.com/mia0x75/parserkit/lex"
+	"github.com/mia0x75/parserkit/loc"
+)
+
+func main() {
+	name := ast.QualifiedName{Parts: []ast.Ident{
+		{Name: "users", Raw: "`users`", Quote: lex.QuoteBacktick, Span: loc.Span{Start: 0, End: 7}},
+		{Name: "id", Span: loc.Span{Start: 8, End: 10}},
+	}}
+	fmt.Println(name.Parts[0].Name, name.Parts[1].Name)
+}
+```
+
+Dialect parsers implement the shared node interfaces and keep grammar rules, type metadata, traversal, and SQL restoration behavior on their concrete nodes.
+
+## Development
+
+```sh
+make verify
+```
+
+This builds the module, runs tests and race checks, runs `go vet` and lint, and verifies the yacc span generator.
+
+## License
+
+MIT + NO CLAUDE License (MITNC-1.0). See [LICENSE](LICENSE).
