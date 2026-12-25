@@ -42,6 +42,7 @@ type BaseSetOperation struct {
 	Left     QueryNode
 	Right    QueryNode
 	Operator SetOperationType
+	Tail     BaseQueryTail
 }
 
 // SetOperationCore exposes the shared binary operation data.

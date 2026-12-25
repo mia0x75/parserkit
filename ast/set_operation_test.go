@@ -50,3 +50,15 @@ func TestSetOperationCoreNilSafety(t *testing.T) {
 		t.Fatal("nil BaseQueryTailStmt core is not nil")
 	}
 }
+
+func TestSetOperationCoreTail(t *testing.T) {
+	operation := &BaseSetOperation{}
+	core := operation.SetOperationCore()
+	if &core.Tail != &operation.Tail {
+		t.Fatal("set operation core copied its tail")
+	}
+	core.Tail.SetText("ORDER BY 1 LIMIT 3")
+	if operation.Tail.Text() != "ORDER BY 1 LIMIT 3" {
+		t.Fatal("tail changes are not visible through the operation")
+	}
+}

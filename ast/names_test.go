@@ -2,6 +2,7 @@ package ast_test
 
 import (
 	"reflect"
+	"slices"
 	"testing"
 
 	"github.com/mia0x75/parserkit/ast"
@@ -9,6 +10,40 @@ import (
 	"github.com/mia0x75/parserkit/lex"
 	"github.com/mia0x75/parserkit/loc"
 )
+
+func TestQualifiedNameLast(t *testing.T) {
+	t.Parallel()
+	quoted := ast.Ident{Name: "库.名", Raw: `"库.名"`, Quote: lex.QuoteDouble, Span: loc.Span{Start: 7, End: 16}}
+	empty := ast.Ident{Raw: "``", Quote: lex.QuoteBacktick, Span: loc.Span{Start: 0, End: 2}}
+	for _, tc := range []struct {
+		name  string
+		parts []ast.Ident
+		want  ast.Ident
+		ok    bool
+	}{
+		{name: "nil"},
+		{name: "empty", parts: []ast.Ident{}},
+		{name: "single", parts: []ast.Ident{{Name: "Mock", Raw: "Mock"}}, want: ast.Ident{Name: "Mock", Raw: "Mock"}, ok: true},
+		{name: "multiple", parts: []ast.Ident{{Name: "schema"}, quoted}, want: quoted, ok: true},
+		{name: "quoted dot", parts: []ast.Ident{quoted}, want: quoted, ok: true},
+		{name: "quoted empty", parts: []ast.Ident{empty}, want: empty, ok: true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+			n := ast.QualifiedName{Parts: tc.parts, Span: loc.Span{Start: 0, End: 16}}
+			before := n
+			before.Parts = slices.Clone(n.Parts)
+			got, ok := n.Last()
+			if got != tc.want || ok != tc.ok {
+				t.Fatalf("Last() = (%+v, %v), want (%+v, %v)", got, ok, tc.want, tc.ok)
+			}
+			got.Name = "changed"
+			if !reflect.DeepEqual(n, before) {
+				t.Fatal("Last changed the qualified name or returned mutable storage")
+			}
+		})
+	}
+}
 
 // nameBases are the public base types that must stay free of node dispatch.
 var nameBases = []reflect.Type{

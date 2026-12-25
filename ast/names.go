@@ -13,6 +13,14 @@ type QualifiedName struct {
 	Span  loc.Span
 }
 
+// Last preserves the final identifier's spelling without interpreting its role.
+func (n QualifiedName) Last() (Ident, bool) {
+	if len(n.Parts) == 0 {
+		return Ident{}, false
+	}
+	return n.Parts[len(n.Parts)-1], true
+}
+
 // Syntax accessors expose shared data without dispatching on an embedded base.
 type ColumnRefNode interface {
 	ExprNode
