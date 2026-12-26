@@ -5,9 +5,9 @@ import "github.com/mia0x75/parserkit/loc"
 // BaseNode deliberately has no Accept or Restore: promoted dispatch would lose
 // the outer dialect node's identity or omit its extension fields.
 type BaseNode struct {
-	text    string
-	span    loc.Span
-	hasSpan bool
+	text       string
+	start      loc.ByteOffset
+	endPlusOne uint // Zero means absent; uint also fits MaxInt + 1 for a valid end.
 }
 
 func (n *BaseNode) Text() string {
@@ -19,20 +19,18 @@ func (n *BaseNode) SetText(text string) {
 }
 
 func (n *BaseNode) Span() loc.Span {
-	if !n.hasSpan {
+	if n.endPlusOne == 0 {
 		return loc.InvalidSpan()
 	}
-	return n.span
+	return loc.Span{Start: n.start, End: loc.ByteOffset(n.endPlusOne - 1)}
 }
 
 func (n *BaseNode) SetSpan(span loc.Span) {
 	if !span.Valid() {
-		n.span = loc.InvalidSpan()
-		n.hasSpan = false
+		n.start, n.endPlusOne = 0, 0
 		return
 	}
-	n.span = span
-	n.hasSpan = true
+	n.start, n.endPlusOne = span.Start, uint(span.End)+1
 }
 
 type BaseExpr struct{ BaseNode }

@@ -11,6 +11,35 @@ import (
 
 type dialectInsert struct{ ast.BaseInsertStmt }
 
+type setInsert struct {
+	dialectInsert
+	set []*ast.Assignment
+}
+
+func (n *setInsert) InsertSet() []*ast.Assignment { return n.set }
+
+func TestInsertSourceOf(t *testing.T) {
+	n := &setInsert{set: []*ast.Assignment{}}
+	if src, ok := ast.InsertSourceOf(n); !ok || src.Set == nil {
+		t.Fatal("empty SET must be distinguishable from no source")
+	}
+	n.Values = [][]ast.ExprNode{{&dialectExpr{}}}
+	if _, ok := ast.InsertSourceOf(n); ok {
+		t.Fatal("accepted SET and VALUES")
+	}
+	n.set = nil
+	if src, ok := ast.InsertSourceOf(n); !ok || &src.Values[0][0] != &n.Values[0][0] {
+		t.Fatal("expected borrowed VALUES")
+	}
+	n.Values = nil
+	if _, ok := ast.InsertSourceOf(n); ok {
+		t.Fatal("missing source treated as DEFAULT VALUES")
+	}
+	if _, ok := ast.InsertSourceOf((*setInsert)(nil)); ok {
+		t.Fatal("accepted typed nil")
+	}
+}
+
 func (n *dialectInsert) Accept(v ast.Visitor) (ast.Node, bool) {
 	entered, _ := v.Enter(n)
 	return v.Leave(entered)

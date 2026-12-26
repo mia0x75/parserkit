@@ -2,6 +2,7 @@ package ast_test
 
 import (
 	"io"
+	"math"
 	"reflect"
 	"testing"
 
@@ -62,6 +63,19 @@ func (v visitor) Leave(n ast.Node) (ast.Node, bool) {
 		return v.leave(n)
 	}
 	return n, true
+}
+
+func TestBaseNodeLayout(t *testing.T) {
+	var node ast.BaseNode
+	if size := reflect.TypeOf(node).Size(); size > 4*reflect.TypeFor[uintptr]().Size() {
+		t.Fatalf("BaseNode takes %d bytes, want at most four words", size)
+	}
+	for _, span := range []loc.Span{{Start: 0, End: math.MaxInt}, {Start: math.MaxInt, End: math.MaxInt}, {}, loc.InvalidSpan()} {
+		node.SetSpan(span)
+		if got := node.Span(); got != span {
+			t.Fatalf("Span() = %v, want %v", got, span)
+		}
+	}
 }
 
 func TestBaseNodeSpan(t *testing.T) {

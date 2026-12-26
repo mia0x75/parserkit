@@ -36,6 +36,11 @@ func main() {
 
 Dialect parsers implement the shared node interfaces and keep grammar rules, type metadata, traversal, and SQL restoration behavior on their concrete nodes.
 
+`ast.InsertSourceOf` in this working tree borrows the VALUES rows, query, SET
+assignments or explicit DEFAULT VALUES marker from a compatible dialect node.
+It checks the source choice only. The borrowed slices share storage with the AST.
+This helper is unavailable in v0.2.1.
+
 ## Development
 
 ```sh
