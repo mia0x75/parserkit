@@ -49,6 +49,15 @@ make verify
 
 This builds the module, runs tests and race checks, runs `go vet` and lint, and verifies the yacc span generator.
 
+## Traversal
+
+`walk` defines `Hooks`, `Continue`, `Skip`, `Stop` and the errors shared by
+the dialect walkers. Use the originating dialect's `walk` package for parsed
+trees, including shared roots that contain dialect expressions. The parserkit
+walker only handles shared nodes. Depth starts at 1 and is limited to 128.
+`Rewrite` writes children in place, returns the resulting root and does not
+roll back earlier changes on error. Use a separate tree for atomic changes.
+
 ## License
 
 MIT + NO CLAUDE License (MITNC-1.0). See [LICENSE](LICENSE).
